@@ -1,5 +1,5 @@
 {
-  "name": "Deep seek with firecrawl",
+  "name": "Sintraa Sponsorship Outreach",
   "nodes": [
     {
       "parameters": {
@@ -7,22 +7,29 @@
       },
       "type": "@n8n/n8n-nodes-langchain.chatTrigger",
       "typeVersion": 1.4,
-      "position": [
-        0,
-        0
-      ],
+      "position": [0, 0],
       "id": "2fd18ecd-2453-4cec-8acd-263b880ad53e",
       "name": "When chat message received",
       "webhookId": "a37c3a52-c1e5-48db-bed8-3310f60414d0"
     },
     {
+      "parameters": {
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You generate search queries to find Nigerian companies and brands that sponsor music events, record labels, and artists in Nigeria. Return a specific and targeted search query that would find their contact details and sponsorship history."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [288, 0],
+      "id": "c20e84a4-2c71-4360-b144-4c552e6878d2",
+      "name": "Generate Search Query"
+    },
+    {
       "parameters": {},
       "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
       "typeVersion": 1.3,
-      "position": [
-        352,
-        224
-      ],
+      "position": [352, 224],
       "id": "5ca73e1d-6164-49a7-abe1-6dd951bb0ac2",
       "name": "Simple Memory"
     },
@@ -33,12 +40,9 @@
       },
       "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
       "typeVersion": 1,
-      "position": [
-        224,
-        224
-      ],
+      "position": [224, 224],
       "id": "40603983-f25d-4362-8471-ce466cfe2665",
-      "name": "DeepSeek Chat Model",
+      "name": "DeepSeek Model 1",
       "credentials": {
         "deepSeekApi": {
           "id": "deepSeekApi",
@@ -48,30 +52,11 @@
     },
     {
       "parameters": {
-        "hasOutputParser": true,
-        "options": {
-          "systemMessage": "You come up with a search query for an internet search to best answer the user's question"
-        }
-      },
-      "type": "@n8n/n8n-nodes-langchain.agent",
-      "typeVersion": 3.1,
-      "position": [
-        288,
-        0
-      ],
-      "id": "c20e84a4-2c71-4360-b144-4c552e6878d2",
-      "name": "AI Agent"
-    },
-    {
-      "parameters": {
-        "jsonSchemaExample": "{\n\t\"search_query\" : \"an internet search\"\n}"
+        "jsonSchemaExample": "{\n\t\"search_query\": \"Nigerian drinks brands that sponsor music events contact email\"\n}"
       },
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
-      "position": [
-        480,
-        224
-      ],
+      "position": [480, 224],
       "id": "aa9767ed-1743-4204-9068-95ea1c044a5a",
       "name": "Structured Output Parser"
     },
@@ -84,12 +69,9 @@
       },
       "type": "@mendable/n8n-nodes-firecrawl.firecrawl",
       "typeVersion": 1,
-      "position": [
-        640,
-        0
-      ],
+      "position": [640, 0],
       "id": "9eef82cb-ae5f-47da-a974-8d1c7afd10db",
-      "name": "Search the web and scrape results",
+      "name": "Search for Nigerian Sponsors",
       "credentials": {
         "firecrawlApi": {
           "id": "mwDDO2AnGCeEN7Gz",
@@ -99,21 +81,62 @@
     },
     {
       "parameters": {
-        "method": "POST",
-        "url": "https://webhook.site/484c94e1-c4ef-4902-8c52-48c95c209181",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ $json.data }}",
+        "fieldToSplitOut": "data",
         "options": {}
       },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.3,
-      "position": [
-        848,
-        0
-      ],
-      "id": "9ed8895d-f7d2-41bf-b94c-53b50e5f46a3",
-      "name": "HTTP Request"
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [860, 0],
+      "id": "b3c12e45-7f89-4d01-a234-56789abcdef0",
+      "name": "Split Companies"
+    },
+    {
+      "parameters": {
+        "prompt": "=You are a professional outreach specialist for Sintraa Records, a Nigerian independent record label.\n\nAbout Sintraa Records:\n- Based in Nigeria\n- Artists: Dela, Muyii, and Tycoon — each with a unique sound and a growing Nigerian fanbase\n- An in-house producer capable of creating branded music, jingles, and audio content\n- Active on social media and performing at live events across Nigeria\n\nWhat Sintraa offers sponsors:\n- Brand placement in music videos\n- Social media shoutouts and posts across all three artists' platforms\n- Artist ambassador deals — product in artists' hands and content\n- Brand presence at live shows and events\n- Custom branded music or jingles produced by our in-house producer\n\nBased on the following company information found on the web:\nCompany Name: {{ $json.title }}\nDescription: {{ $json.description }}\nWebsite: {{ $json.url }}\n\nWrite a short, professional, and persuasive sponsorship pitch email from Sintraa Records to this company. The email should:\n1. Open with a professional greeting\n2. Briefly introduce Sintraa Records and our three artists\n3. Connect our offering to their brand (use their description to make it relevant)\n4. Clearly list what we are offering them as a sponsor\n5. End with a warm call to action — invite them to reply or schedule a call\n\nReturn ONLY the email body text. Do not include a subject line.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [1080, 0],
+      "id": "d4e56f78-9012-3456-b789-0123456789ab",
+      "name": "Write Sponsorship Email"
+    },
+    {
+      "parameters": {
+        "model": "deepseek-chat",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1,
+      "position": [1080, 224],
+      "id": "e5f67890-1234-5678-c890-123456789abc",
+      "name": "DeepSeek Model 2",
+      "credentials": {
+        "deepSeekApi": {
+          "id": "deepSeekApi",
+          "name": "DeepSeek account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "operation": "create",
+        "subject": "=Partnership Opportunity with Sintraa Records — {{ $('Split Companies').item.json.title }}",
+        "message": "={{ $json.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [1300, 0],
+      "id": "f6789012-3456-7890-d901-234567890bcd",
+      "name": "Save as Gmail Draft",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "gmailOAuth2",
+          "name": "Gmail account"
+        }
+      }
     }
   ],
   "pinData": {},
@@ -122,7 +145,7 @@
       "main": [
         [
           {
-            "node": "AI Agent",
+            "node": "Generate Search Query",
             "type": "main",
             "index": 0
           }
@@ -133,18 +156,18 @@
       "ai_memory": [
         [
           {
-            "node": "AI Agent",
+            "node": "Generate Search Query",
             "type": "ai_memory",
             "index": 0
           }
         ]
       ]
     },
-    "DeepSeek Chat Model": {
+    "DeepSeek Model 1": {
       "ai_languageModel": [
         [
           {
-            "node": "AI Agent",
+            "node": "Generate Search Query",
             "type": "ai_languageModel",
             "index": 0
           }
@@ -155,29 +178,62 @@
       "ai_outputParser": [
         [
           {
-            "node": "AI Agent",
+            "node": "Generate Search Query",
             "type": "ai_outputParser",
             "index": 0
           }
         ]
       ]
     },
-    "AI Agent": {
+    "Generate Search Query": {
       "main": [
         [
           {
-            "node": "Search the web and scrape results",
+            "node": "Search for Nigerian Sponsors",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Search the web and scrape results": {
+    "Search for Nigerian Sponsors": {
       "main": [
         [
           {
-            "node": "HTTP Request",
+            "node": "Split Companies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Companies": {
+      "main": [
+        [
+          {
+            "node": "Write Sponsorship Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeepSeek Model 2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Write Sponsorship Email",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Sponsorship Email": {
+      "main": [
+        [
+          {
+            "node": "Save as Gmail Draft",
             "type": "main",
             "index": 0
           }
@@ -190,9 +246,9 @@
     "executionOrder": "v1",
     "availableInMCP": false
   },
-  "versionId": "7d2469b6-0f06-4fb9-8b92-d5c61972d6de",
+  "versionId": "9e3571c7-1f17-4ac2-a345-b8d62983ef01",
   "meta": {
-    "templateCredsSetupCompleted": true,
+    "templateCredsSetupCompleted": false,
     "instanceId": "5c3a07926f8a1ce1367dbad77ccc1c0d28e092b8d715ce851291b00594f3e373"
   },
   "id": "cMlg6SL4BmIYysNFMGwWO",
